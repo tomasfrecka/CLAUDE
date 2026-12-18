@@ -345,7 +345,7 @@ function onPointerDown(e) {
   sfx.unlock();
   S.drops--; S.moves++;
   S.grid = L.addDrop(S.grid, i);
-  anim[i].vel += 1.1;
+  anim[i].vel += 0.6;
   sfx.tap(S.grid[i]);
   vibrate(8);
   const res = L.resolvePops(S.grid);
@@ -385,7 +385,7 @@ function handlePops(pops) {
   }
   sfx.pop(S.chainPops, pops.length);
   vibrate(Math.min(40, 10 + S.chainPops * 2));
-  shake = Math.min(cs * 0.35, shake + cs * (0.07 + 0.025 * pops.length));
+  shake = Math.min(cs * 0.08, shake + cs * (0.015 + 0.006 * pops.length));
   if (S.chainPops >= 2) addText(lx, ly - cs * 0.45, '×' + S.chainPops, '#e0f2fe', 0.42 + Math.min(0.3, S.chainPops * 0.02));
   if (S.score > best) { best = S.score; store.set('splash_best', best); }
   updateHUD();
@@ -457,7 +457,7 @@ function burst(x, y, k) {
 
 function impact(h) {
   const now = performance.now();
-  anim[h.i].vel += 1.3;
+  anim[h.i].vel += 0.5;
   const x = (h.c + 0.5 - h.dc * 0.28) * cs, y = (h.r + 0.5 - h.dr * 0.28) * cs;
   fx.rings.push({ x, y, t0: now, dur: 260, r0: cs * 0.05, r1: cs * 0.32, w: cs * 0.04, color: '186,230,253' });
   for (let j = 0; j < 4; j++) {
@@ -518,7 +518,7 @@ function update(now, dt) {
   for (let i = 0; i < anim.length; i++) {
     const a = anim[i];
     const target = now < a.appearT ? 0 : SIZE[Math.min(3, S.grid[i])];
-    a.vel += ((target - a.disp) * 520 - a.vel * 22) * dt;
+    a.vel += ((target - a.disp) * 520 - a.vel * 32) * dt;
     a.disp += a.vel * dt;
     if (a.disp < 0) { a.disp = 0; if (a.vel < 0) a.vel = 0; }
   }
@@ -533,7 +533,7 @@ function update(now, dt) {
     const arr = fx[k];
     for (let j = arr.length - 1; j >= 0; j--) if (now - arr[j].t0 > arr[j].dur) arr.splice(j, 1);
   }
-  shake *= Math.exp(-dt * 11);
+  shake *= Math.exp(-dt * 16);
   if (shake < 0.05) shake = 0;
 }
 
@@ -567,10 +567,10 @@ function render(now) {
     if (a.disp < 0.004) continue;
     const v = clamp(S.grid[i], 1, 3);
     const s = a.disp * cs;
-    const sq = clamp(a.vel * 0.3, -0.22, 0.22);
+    const sq = clamp(a.vel * 0.2, -0.1, 0.1);
     let x = cx(i), y = cy(i), glow = null;
     if (v === 3) {
-      x += Math.sin(now * 0.05 + i * 1.7) * cs * 0.012;
+      x += Math.sin(now * 0.012 + i * 1.7) * cs * 0.004;
       glow = ['rgba(80,150,255,0.85)', cs * (0.2 + 0.1 * Math.sin(now * 0.008 + i))];
     }
     ctx.fillStyle = 'rgba(0,0,0,0.28)';
